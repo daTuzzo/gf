@@ -318,6 +318,16 @@ func (r *Request) parseQuery() {
 		if err != nil {
 			panic(gerror.WrapCode(gcode.CodeInvalidParameter, err, "Parse Query failed"))
 		}
+	} else if len(r.customQueryKeys) == 0 {
+		r.queryMap = nil
+	} else {
+		// ReloadParam may follow removal of the last URL parameter.
+		// Keep only the values supplied by SetQuery in that case.
+		for key := range r.queryMap {
+			if _, ok := r.customQueryKeys[key]; !ok {
+				delete(r.queryMap, key)
+			}
+		}
 	}
 }
 

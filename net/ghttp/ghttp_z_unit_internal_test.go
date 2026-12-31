@@ -712,6 +712,26 @@ func Test_HandlerFuncInfo_CheckDuplicatedInTag(t *testing.T) {
 	})
 }
 
+// Test_Request_ReloadEmptyQuery checks that removing the last URL parameter leaves only values set by SetQuery.
+func Test_Request_ReloadEmptyQuery(t *testing.T) {
+	gtest.C(t, func(t *gtest.T) {
+		r := &Request{Request: httptest.NewRequest(http.MethodGet, "/items?page=2", nil)}
+		t.Assert(r.GetQuery("page").Int(), 2)
+
+		r.URL.RawQuery = ""
+		r.ReloadParam()
+		t.Assert(r.GetQuery("page", 1).Int(), 1)
+		t.Assert(len(r.GetQueryMap()), 0)
+	})
+	gtest.C(t, func(t *gtest.T) {
+		r := &Request{Request: httptest.NewRequest(http.MethodGet, "/items?page=2", nil)}
+		r.SetQuery("size", 20)
+		r.URL.RawQuery = ""
+		r.ReloadParam()
+		t.Assert(r.GetQueryMap(), map[string]any{"size": 20})
+	})
+}
+
 func Test_HasRepeatedQueryKey(t *testing.T) {
 	gtest.C(t, func(t *gtest.T) {
 		// The keys are compared as the ones stored by gstr.Parse, which agrees with the values
